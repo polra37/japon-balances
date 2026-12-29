@@ -1,0 +1,56 @@
+name: Balances de Japón
+on:
+  push:
+    branches: [main]
+    paths: [pedido.txt]
+permissions:
+  contents: write
+concurrency: descarga
+jobs:
+  lee:
+    runs-on: ubuntu-latest
+    outputs:
+      modo: ${{ steps.p.outputs.modo }}
+      anios: ${{ steps.p.outputs.anios }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: |
+          echo "modo=$(sed -n 1p pedido.txt)" >> "$GITHUB_OUTPUT"
+          echo "anios=$(sed -n 2p pedido.txt)" >> "$GITHUB_OUTPUT"
+  prueba:
+    needs: lee
+    if: needs.lee.outputs.modo == 'prueba'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q requests==2.32.3 pandas==2.2.3 pyarrow==18.1.0
+      - run: python descarga.py prueba 2022-06-22 8
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
+      - run: bash guarda.sh prueba
+  todo:
+    needs: lee
+    if: needs.lee.outputs.modo == 'todo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        anio: ${{ fromJSON(needs.lee.outputs.anios) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -q requests==2.32.3 pandas==2.2.3 pyarrow==18.1.0
+      - name: Recupera lo ya bajado
+        run: |
+          mkdir -p datos
+          if git fetch -q --depth 1 origin datos; then git archive FETCH_HEAD datos | tar x; fi
+      - run: python descarga.py anio ${{ matrix.anio }}
+        env:
+          EDINET_API_KEY: ${{ secrets.EDINET_API_KEY }}
