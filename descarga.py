@@ -36,7 +36,7 @@ def lee(doc):
             e = x.elem.fillna(''); c = x.ctx.fillna('')
             m = e.str.startswith(PRE) | e.str.contains('SummaryOfBusinessResults|NumberOfIssuedShares|TotalNumberOfShares|TreasuryShares|NumberOfShares|Dividend', regex=True)
             m &= c.str.match(r'^(FilingDate|CurrentYear|Prior1Year)') & (x.val.fillna('').str.len().between(1, 40))
-            m &= ~c.str.contains('ReportableSegment|Member_.*Member', regex=True); o.append(x[m])
+            m &= ~c.str.contains('ReportableSegment|Member_.*Member', regex=True) & ~e.str.contains('Directors|PureInvestment|Reason|NameOf|AddressOf|NumberOfUnits', regex=True); o.append(x[m])
     return pd.concat(o).drop_duplicates() if o else None
 def baja(L, tope=None):
     R = []; mal = []
