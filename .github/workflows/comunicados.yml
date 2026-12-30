@@ -17,9 +17,9 @@ jobs:
         run: python baja.py
       - run: |
           git clone -q --depth 1 -b datos-comunicados "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dest
-          cp out/comunicados.json.gz dest/comunicados37.json.gz && cp out/log.txt dest/log37.txt
+          cp out/comunicados.json.gz dest/comunicados37b.json.gz && cp out/log.txt dest/log37b.txt
           cd dest
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -A && git commit -q -m "Comunicados tanda 2 (run ${{ github.run_id }})"
+          git add -A && git commit -q -m "Comunicados tanda 3 (run ${{ github.run_id }})"
           git push origin datos-comunicados
