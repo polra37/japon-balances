@@ -7,7 +7,7 @@ permissions:
 jobs:
   baja:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 150
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,8 +16,10 @@ jobs:
           SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
         run: python baja.py
       - run: |
-          cd out && git init -q -b datos-comunicados
+          git clone -q --depth 1 -b datos-comunicados "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" dest
+          cp out/comunicados.json.gz dest/comunicados37.json.gz && cp out/log.txt dest/log37.txt
+          cd dest
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          git add -A && git commit -q -m "Comunicados (run ${{ github.run_id }})"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" datos-comunicados
+          git add -A && git commit -q -m "Comunicados tanda 2 (run ${{ github.run_id }})"
+          git push origin datos-comunicados
